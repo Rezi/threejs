@@ -203,7 +203,7 @@ gl_FragColor = vec4(vec3(vBrightness), 1.0);`,
 uniform vec2 uMouse;
 
 float d = distance(vUv, uMouse);
-float wave = sin(d * 30.0 - uTime * 4.0);
+float wave = sin(d * 7.0 - uTime * 3.0);
 gl_FragColor = vec4(vec3(wave), 1.0);`,
 		hint: 'Hover the surface. Switch between vertex, fragment and both.',
 		notes: [
