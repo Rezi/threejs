@@ -11,6 +11,7 @@
 	onMount(() => deck.start());
 
 	const progress = $derived(deck.index / (deck.count - 1));
+	const textPercent = $derived(Math.round(deck.textScale * 100));
 	const counter = $derived(
 		`${String(deck.index + 1).padStart(2, '0')} / ${String(deck.count).padStart(2, '0')}`
 	);
@@ -33,6 +34,12 @@
 				{/each}
 			</ul>
 		</aside>
+	{/if}
+
+	{#if deck.textScaleChanged}
+		{#key deck.textScale}
+			<div class="toast" role="status">Text {textPercent}%</div>
+		{/key}
 	{/if}
 
 	<nav class="nav" data-side={deck.slide.side}>
@@ -73,7 +80,8 @@
 
 	.notes {
 		position: absolute;
-		inset: auto 50% 64px auto;
+		/* zoom scales offsets too, so divide them to keep the notes in place */
+		inset: auto 50% calc(64px / var(--text-scale, 1)) auto;
 		transform: translateX(50%);
 		width: min(860px, 90vw);
 		padding: 1rem 1.4rem;
@@ -81,6 +89,7 @@
 		background: rgb(0 0 0 / 0.88);
 		pointer-events: auto;
 		animation: fade 0.2s ease both;
+		zoom: var(--text-scale, 1);
 	}
 
 	.notes ul {
@@ -93,6 +102,30 @@
 
 	@keyframes fade {
 		from {
+			opacity: 0;
+		}
+	}
+
+	.toast {
+		position: absolute;
+		top: 20px;
+		left: 50%;
+		transform: translateX(-50%);
+		padding: 0.4rem 1rem;
+		border: 1px solid var(--line);
+		border-radius: 999px;
+		background: rgb(0 0 0 / 0.85);
+		font-size: 0.8rem;
+		letter-spacing: 0.1em;
+		animation: toast 1.4s ease forwards;
+	}
+
+	@keyframes toast {
+		0%,
+		70% {
+			opacity: 1;
+		}
+		100% {
 			opacity: 0;
 		}
 	}

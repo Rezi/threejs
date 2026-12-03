@@ -8,43 +8,35 @@ uniform vec2 uMouse;
 uniform float uAmp;
 uniform float uDisp;
 varying vec2 vUv;
-varying vec3 vPos;
 
 void main() {
 	vUv = uv;
 	vec3 p = position;
+	// the same wave as the fragment shader: crests (sin = 1) are white, troughs (sin = -1) black
 	vec2 q = (uv - uMouse) * vec2(5.6, 3.7);
 	float d = length(q);
-	float ripple = sin(d * 4.0 - uTime * 3.0) * exp(-d * 0.45);
-	float swell = sin(uv.x * 5.0 + uTime) * 0.12;
-	p.z += uDisp * uAmp * (ripple * 0.55 + swell);
-	vPos = p;
+	float wave = sin(d * 7.0 - uTime * 3.0);
+	p.z += uDisp * uAmp * 0.25 * wave;
 	gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
 }`;
 
+// Keep the colouring lines identical to the code snippet on the "Programs on the GPU" slide.
+// (uv is multiplied by the plane size so the rings stay round on the non-square plane.)
 const fragmentShader = /* glsl */ `
 uniform float uTime;
 uniform vec2 uMouse;
 uniform float uMode;
 varying vec2 vUv;
-varying vec3 vPos;
 
 void main() {
 	if (uMode < 0.5) {
-		gl_FragColor = vec4(1.0);
+		gl_FragColor = vec4(1.0); // vertex mode: plain white wireframe
 		return;
 	}
 	vec2 q = (vUv - uMouse) * vec2(5.6, 3.7);
 	float d = length(q);
-	float rings = smoothstep(0.2, 0.8, 0.5 + 0.5 * sin(d * 7.0 - uTime * 3.0));
-	float c = rings;
-	if (uMode > 1.5) {
-		vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos)));
-		n *= gl_FrontFacing ? 1.0 : -1.0;
-		float light = dot(n, normalize(vec3(0.4, 0.6, 1.0))) * 0.5 + 0.5;
-		c = rings * 0.6 + light * 0.45;
-	}
-	gl_FragColor = vec4(vec3(c), 1.0);
+	float wave = 0.5 + 0.5 * sin(d * 7.0 - uTime * 3.0);
+	gl_FragColor = vec4(vec3(wave), 1.0);
 }`;
 
 /** A displaced grid: vertex shader moves the points, fragment shader paints the pixels. */
@@ -65,7 +57,7 @@ export function createShader(ctx: StageContext): StageScene {
 		wireframe: true,
 		side: THREE.DoubleSide
 	});
-	const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.7, 48, 32), material);
+	const mesh = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 3.7, 72, 48), material);
 	mesh.rotation.x = -0.95;
 	group.add(mesh);
 

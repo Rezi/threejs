@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { SceneFactory } from '../types.ts';
 import { createCamera } from './camera.ts';
+import { createCodeExample } from './codeExample.ts';
 import { createConstellation } from './constellation.ts';
 import { createGeometry } from './geometry.ts';
 import { createGpu } from './gpu.ts';
@@ -10,6 +11,7 @@ import { createPipeline } from './pipeline.ts';
 import { createSceneGraph } from './sceneGraph.ts';
 import { createShader } from './shader.ts';
 import { createTrio } from './trio.ts';
+import { createVector } from './vector.ts';
 import { createWebVs3d } from './webVs3d.ts';
 
 /** One factory per slide, in slide order (see src/lib/deck/slides.ts). */
@@ -22,6 +24,8 @@ export const sceneFactories: SceneFactory[] = [
 		}),
 	createWebVs3d,
 	createTrio,
+	createCodeExample,
+	createVector,
 	createSceneGraph,
 	createCamera,
 	createGeometry,

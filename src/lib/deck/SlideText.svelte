@@ -72,7 +72,11 @@
 
 	/* Only the text block takes the pointer, so the 3D scene stays draggable around it. */
 	.block {
+		/* flex items default to min-width: auto, which lets a long code line push past the column */
+		min-width: 0;
 		pointer-events: auto;
+		/* in-deck text scaling (+ / -); unlike browser zoom it leaves the canvas alone */
+		zoom: var(--text-scale, 1);
 		animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
 		text-shadow:
 			0 0 18px #000,

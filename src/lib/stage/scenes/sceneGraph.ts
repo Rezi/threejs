@@ -174,6 +174,7 @@ export function createSceneGraph(ctx: StageContext): StageScene {
 	let readouts: {
 		name: ReturnType<typeof readout>;
 		local: ReturnType<typeof readout>;
+		rotation: ReturnType<typeof readout>;
 		world: ReturnType<typeof readout>;
 	} | null = null;
 	let treeControl: ReturnType<typeof tree> | null = null;
@@ -193,12 +194,22 @@ export function createSceneGraph(ctx: StageContext): StageScene {
 	}
 
 	const fmt = (v: THREE.Vector3) => `${v.x.toFixed(1)}, ${v.y.toFixed(1)}, ${v.z.toFixed(1)}`;
+	// orbit angles keep growing while animating, so wrap them into 0–359°
+	const deg = (radians: number) => {
+		const d = Math.round(THREE.MathUtils.radToDeg(radians)) % 360;
+		return `${d < 0 ? d + 360 : d}°`;
+	};
+	const fmtRotation = (e: THREE.Euler) => `${deg(e.x)}, ${deg(e.y)}, ${deg(e.z)}`;
 
 	function refresh() {
 		const object = objectOf(selected);
 		if (!object || !readouts) return;
 		readouts.name.value = nodes.find((n) => n.id === selected)?.label ?? '';
 		readouts.local.value = fmt(object.position);
+		// the hero cube spins inside its pose group, so show the spinning body's rotation
+		readouts.rotation.value = fmtRotation(
+			selected === 'hero' ? ctx.hero.body.rotation : object.rotation
+		);
 		object.getWorldPosition(world);
 		readouts.world.value = fmt(group.worldToLocal(world.clone()));
 	}
@@ -212,7 +223,7 @@ export function createSceneGraph(ctx: StageContext): StageScene {
 		hero: { parent: sun, position: new THREE.Vector3(), scale: 1.3 },
 		draggables,
 		enter() {
-			const [toggle, treeUi, name, local, worldPos] = ctx.hud.set(
+			const [toggle, treeUi, name, local, rotation, worldPos] = ctx.hud.set(
 				chips({
 					id: 'animate',
 					label: 'Animate',
@@ -231,11 +242,12 @@ export function createSceneGraph(ctx: StageContext): StageScene {
 				}),
 				readout({ id: 'name', label: 'Selected', value: '' }),
 				readout({ id: 'local', label: 'Local pos', value: '' }),
+				readout({ id: 'rotation', label: 'Local rot', value: '' }),
 				readout({ id: 'world', label: 'World pos', value: '' })
 			);
 			void toggle;
 			treeControl = treeUi;
-			readouts = { name, local, world: worldPos };
+			readouts = { name, local, rotation, world: worldPos };
 			animate = true;
 			select(selected);
 		},

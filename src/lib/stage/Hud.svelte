@@ -103,7 +103,7 @@
 		left: 0;
 		top: 100%;
 		margin-top: 6px;
-		font-size: 0.7rem;
+		font-size: calc(0.7rem * var(--text-scale, 1));
 		letter-spacing: 0.08em;
 		color: var(--dim);
 		font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
@@ -112,7 +112,8 @@
 	.hud {
 		position: fixed;
 		z-index: 4;
-		bottom: 64px;
+		/* zoom scales offsets too, so divide them to keep the panel aligned with the page edges */
+		bottom: calc(64px / var(--text-scale, 1));
 		width: min(400px, 42vw);
 		padding: 0.8rem 1rem;
 		box-sizing: border-box;
@@ -123,15 +124,16 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.6rem;
+		zoom: var(--text-scale, 1);
 	}
 
 	/* the HUD sits on the side opposite to the slide text */
 	.hud[data-side='left'] {
-		right: clamp(24px, 5vw, 80px);
+		right: calc(clamp(24px, 5vw, 80px) / var(--text-scale, 1));
 	}
 
 	.hud[data-side='right'] {
-		left: clamp(24px, 5vw, 80px);
+		left: calc(clamp(24px, 5vw, 80px) / var(--text-scale, 1));
 	}
 
 	.row {

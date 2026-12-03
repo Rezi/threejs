@@ -66,7 +66,7 @@
 	<footer>
 		<span>Next</span>
 		<strong>{deck.next ? deck.next.title : 'End'}</strong>
-		<span class="keys">← → navigate · click timer to start</span>
+		<span class="keys">← → navigate · click timer to start · + − 0 text size (main window)</span>
 	</footer>
 </main>
 

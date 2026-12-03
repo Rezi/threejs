@@ -14,22 +14,24 @@ SvelteKit 5 + Tailwind 4 + three.js. Font: ABC Ginto Nord (`static/font.woff2`).
 - Text on one side, 3D on the other; the 3D may slip slightly under the text.
 - Speaker notes: short talking points per slide (`N` inline, `P` presenter window with timer).
 
-## Slides (intro + 10 + thank you)
+## Slides (intro + 12 + thank you)
 
-| # | Slide | Demo |
-|---|-------|------|
-| 1 | Intro | Hero cube + constellation of wireframe shapes |
-| 2 | Web vs 3D | Flat "page" slabs vs hero cube sticking out |
-| 3 | Scene, camera, renderer | Build up the trio step by step, portal shows the render |
-| 4 | Scene graph & groups | Sun / planet / moon hierarchy, drag parents and children, live tree |
-| 5 | Camera | Draggable camera with frustum, portal window, FOV / near / far / ortho |
-| 6 | Geometry | Draggable vertices, subdivision, vertices / edges / faces views |
-| 7 | Geometry + material | Five spheres, five materials, movable light |
-| 8 | Render loop | Thousands of cubes, draw calls, instancing, frame time |
-| 9 | GPU | CPU (8 cores) vs GPU (1000s) painting the same pixel grid |
-| 10 | Vertex vs fragment | One triangle: vertices, rasterization, fragments (real GLSL) |
-| 11 | Shaders in action | Vertex + fragment shader playground reacting to the mouse |
-| 12 | Thank you | Hero cube says goodbye, links |
+| #   | Slide                   | Demo                                                                                    |
+| --- | ----------------------- | --------------------------------------------------------------------------------------- |
+| 1   | Intro                   | Hero cube + constellation of wireframe shapes                                           |
+| 2   | Web vs 3D               | Flat "page" slabs vs hero cube sticking out                                             |
+| 3   | Scene, camera, renderer | Build up the trio step by step, portal shows the render                                 |
+| 4   | A scene in 14 lines     | Code on the left, the same scene running: hero cube, camera at z = 5, the frame it sees |
+| 5   | Vectors                 | Draggable points A and B: position, difference, length, unit vector                     |
+| 6   | Scene graph & groups    | Sun / planet / moon hierarchy, drag parents and children, live tree                     |
+| 7   | Camera                  | Draggable camera with frustum, portal window, FOV / near / far / ortho                  |
+| 8   | Geometry                | Draggable vertices, subdivision, vertices / edges / faces views                         |
+| 9   | Geometry + material     | Five spheres, five materials, movable light                                             |
+| 10  | Render loop             | Thousands of cubes, draw calls, instancing, frame time                                  |
+| 11  | GPU                     | CPU (8 cores) vs GPU (1000s) painting the same pixel grid                               |
+| 12  | Vertex vs fragment      | One triangle: vertices, rasterization, fragments (real GLSL)                            |
+| 13  | Shaders in action       | Vertex + fragment shader playground reacting to the mouse                               |
+| 14  | Thank you               | Hero cube says goodbye, links                                                           |
 
 ## Two commits (so the 3D part can be dropped and redone)
 
@@ -41,4 +43,4 @@ SvelteKit 5 + Tailwind 4 + three.js. Font: ABC Ginto Nord (`static/font.woff2`).
 
 ## Keys
 
-`←` `→` / `Space` navigate · `N` notes · `P` presenter window · `F` fullscreen · `Home` / `End`
+`←` `→` / `Space` navigate · `N` notes · `P` presenter window · `F` fullscreen · `+` / `−` text size, `0` reset · `Home` / `End`

@@ -59,7 +59,7 @@
 		left: 0;
 		top: 0;
 		white-space: nowrap;
-		font-size: 0.7rem;
+		font-size: calc(0.7rem * var(--text-scale, 1));
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: rgb(255 255 255 / 0.85);

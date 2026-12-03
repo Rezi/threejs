@@ -38,6 +38,17 @@ export function handleDeckKey(event: KeyboardEvent, deck: DeckState): void {
 				window.open('/presenter', 'threejs-presenter', 'width=960,height=640');
 			}
 			break;
+		case '+':
+		case '=':
+			if (deck.role === 'main') deck.scaleText(0.1);
+			break;
+		case '-':
+		case '_':
+			if (deck.role === 'main') deck.scaleText(-0.1);
+			break;
+		case '0':
+			if (deck.role === 'main') deck.resetTextScale();
+			break;
 		case 'f':
 		case 'F':
 			if (document.fullscreenElement) void document.exitFullscreen();

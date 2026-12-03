@@ -2,7 +2,7 @@ import type { Slide } from './types';
 
 /**
  * All slide text and speaker notes live here, independent of the 3D scenes.
- * 20 minute talk: intro + 10 concept slides + thank you.
+ * 20 minute talk: intro + 12 concept slides + thank you.
  */
 export const slides: Slide[] = [
 	{
@@ -14,7 +14,7 @@ export const slides: Slide[] = [
 			'No theory dump: everything on the right is live. Drag to look around.'
 		],
 		side: 'left',
-		hint: '← → to navigate · N notes · P presenter · F fullscreen',
+		hint: '← → to navigate · N notes · P presenter · F fullscreen · + − text size',
 		notes: [
 			'Welcome. Goal: after this you can read a three.js scene and know what the GPU is doing.',
 			'Concepts only, almost no API. Every demo is live, I will drag things around.',
@@ -40,7 +40,7 @@ export const slides: Slide[] = [
 				['requestAnimationFrame', 'requestAnimationFrame']
 			]
 		},
-		hint: 'Orbit: the page is a stack of flat slabs, the cube sticks out.',
+		hint: '',
 		notes: [
 			'This is the only comparison slide, keep it quick.',
 			'Same ideas: a tree, things with transforms, a viewport, a paint step.',
@@ -62,6 +62,51 @@ export const slides: Slide[] = [
 			'Three objects are the minimum for any three.js app.',
 			'Scene alone draws nothing. Camera alone sees nothing.',
 			'The renderer is the only part that touches WebGL and the canvas.'
+		]
+	},
+	{
+		id: 'code',
+		kicker: 'Putting it together',
+		title: 'A scene in 13 lines',
+		body: ['Everything from the last slide, as code.'],
+		side: 'left',
+		code: `const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, w / h, 0.1, 100);
+camera.position.z = 5;
+
+const mesh = new THREE.Mesh(
+  new THREE.BoxGeometry(1, 1, 1),
+  new THREE.MeshBasicMaterial({ wireframe: true })
+);
+scene.add(mesh);
+
+const renderer = new THREE.WebGLRenderer({ canvas });
+renderer.setAnimationLoop(() => {
+  mesh.rotation.y += 0.01;
+  renderer.render(scene, camera);
+});`,
+		hint: 'The frame is what the camera sees. Change the speed: it is the number in the loop.',
+		notes: [
+			'This is the whole app: scene, camera, mesh, renderer, loop.',
+			'Point at the three objects from the last slide, then at geometry plus material making the mesh.',
+			'The loop is requestAnimationFrame: change something, render again.'
+		]
+	},
+	{
+		id: 'vector',
+		kicker: 'The math you need',
+		title: 'Vectors',
+		body: [
+			'A Vector3 is just three numbers: x, y, z.',
+			'One type, many jobs: a position, a direction, a scale.',
+			'Subtract two positions and you get the direction between them.'
+		],
+		side: 'right',
+		hint: 'Drag A and B and watch the numbers.',
+		notes: [
+			'Position, rotation and scale on every object are vectors.',
+			'Subtraction gives the direction, length gives the distance, normalize gives a pure direction of length 1.',
+			'Those three operations cover most of the math you will write.'
 		]
 	},
 	{
@@ -202,8 +247,9 @@ gl_FragColor = vec4(vec3(vBrightness), 1.0);`,
 		code: `uniform float uTime;
 uniform vec2 uMouse;
 
-float d = distance(vUv, uMouse);
-float wave = sin(d * 7.0 - uTime * 3.0);
+vec2 q = (vUv - uMouse) * vec2(5.6, 3.7);
+float d = length(q);
+float wave = 0.5 + 0.5 * sin(d * 7.0 - uTime * 3.0);
 gl_FragColor = vec4(vec3(wave), 1.0);`,
 		hint: 'Hover the surface. Switch between vertex, fragment and both.',
 		notes: [
@@ -225,7 +271,7 @@ gl_FragColor = vec4(vec3(wave), 1.0);`,
 			'thebookofshaders.com',
 			'r3f.docs.pmnd.rs'
 		],
-		hint: 'The cube says goodbye. Drag to play.',
+		hint: '',
 		notes: [
 			'Recap: scene graph, camera, geometry + material, GPU shaders.',
 			'Next steps: examples page, The Book of Shaders, React Three Fiber if you live in React.',
