@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { axes, edges } from '../kit.ts';
 import type { StageContext, StageScene } from '../types.ts';
 
-/** A flat "web page" built from slabs, with the hero cube standing out in front of it. */
+/** A flat "web page" built from slabs, with the hero tree standing out in front of it. */
 export function createWebVs3d(ctx: StageContext): StageScene {
 	const group = new THREE.Group();
 

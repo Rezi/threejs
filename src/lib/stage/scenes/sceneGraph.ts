@@ -89,7 +89,7 @@ export function createSceneGraph(ctx: StageContext): StageScene {
 	const nodes: Node[] = [
 		{ id: 'scene', label: 'scene', depth: 0, object: group, lines: [] },
 		{ id: 'sun', label: 'sun (Group)', depth: 1, object: sun, lines: [] },
-		{ id: 'hero', label: 'cube (Mesh)', depth: 2, object: ctx.hero.group, lines: [] },
+		{ id: 'hero', label: 'tree (Group)', depth: 2, object: ctx.hero.group, lines: [] },
 		{ id: 'planetOrbit', label: 'planetOrbit (Group)', depth: 2, object: planetOrbit, lines: [] },
 		{
 			id: 'planet',
@@ -206,7 +206,7 @@ export function createSceneGraph(ctx: StageContext): StageScene {
 		if (!object || !readouts) return;
 		readouts.name.value = nodes.find((n) => n.id === selected)?.label ?? '';
 		readouts.local.value = fmt(object.position);
-		// the hero cube spins inside its pose group, so show the spinning body's rotation
+		// the hero tree spins inside its pose group, so show the spinning body's rotation
 		readouts.rotation.value = fmtRotation(
 			selected === 'hero' ? ctx.hero.body.rotation : object.rotation
 		);

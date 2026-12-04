@@ -8,7 +8,7 @@ interface Options {
 	camera: { position: THREE.Vector3; target: THREE.Vector3 };
 }
 
-/** Hero cube surrounded by a slowly turning cloud of wireframe primitives (intro and thank-you). */
+/** Hero tree surrounded by a slowly turning cloud of wireframe primitives (intro and thank-you). */
 export function createConstellation(ctx: StageContext, options: Options): StageScene {
 	void ctx;
 	const group = new THREE.Group();

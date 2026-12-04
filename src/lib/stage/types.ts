@@ -18,7 +18,7 @@ export interface Draggable {
 	onEnd?(): void;
 }
 
-/** Where the recurring hero cube should sit on a slide. */
+/** Where the recurring hero (Christmas tree) should sit on a slide. */
 export interface HeroSlot {
 	parent: THREE.Object3D;
 	position: THREE.Vector3;

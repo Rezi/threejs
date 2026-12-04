@@ -36,7 +36,7 @@ function isWithin(object: THREE.Object3D, root: THREE.Object3D): boolean {
 
 /**
  * One persistent WebGL canvas for the whole talk. Every slide owns a group placed far along X;
- * changing slide flies the camera there. Also owns the hero cube, pointer dragging and the portal window.
+ * changing slide flies the camera there. Also owns the hero tree, pointer dragging and the portal window.
  */
 export class StageController {
 	readonly ctx: StageContext;

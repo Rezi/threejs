@@ -7,7 +7,7 @@ uniform float uTime;
 uniform vec2 uMouse;
 uniform float uAmp;
 uniform float uDisp;
-varying vec2 vUv;
+out vec2 vUv;
 
 void main() {
 	vUv = uv;
@@ -26,17 +26,18 @@ const fragmentShader = /* glsl */ `
 uniform float uTime;
 uniform vec2 uMouse;
 uniform float uMode;
-varying vec2 vUv;
+in vec2 vUv;
+out vec4 fragColor;
 
 void main() {
 	if (uMode < 0.5) {
-		gl_FragColor = vec4(1.0); // vertex mode: plain white wireframe
+		fragColor = vec4(1.0); // vertex mode: plain white wireframe
 		return;
 	}
 	vec2 q = (vUv - uMouse) * vec2(5.6, 3.7);
 	float d = length(q);
 	float wave = 0.5 + 0.5 * sin(d * 7.0 - uTime * 3.0);
-	gl_FragColor = vec4(vec3(wave), 1.0);
+	fragColor = vec4(vec3(wave), 1.0);
 }`;
 
 /** A displaced grid: vertex shader moves the points, fragment shader paints the pixels. */
@@ -51,6 +52,8 @@ export function createShader(ctx: StageContext): StageScene {
 		uMode: { value: 0 }
 	};
 	const material = new THREE.ShaderMaterial({
+		// modern GLSL ES 3.0: in / out instead of varying, our own fragColor output
+		glslVersion: THREE.GLSL3,
 		vertexShader,
 		fragmentShader,
 		uniforms,

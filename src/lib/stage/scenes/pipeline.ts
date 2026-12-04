@@ -4,7 +4,7 @@ import { handle } from '../kit.ts';
 import type { Draggable, StageContext, StageScene } from '../types.ts';
 
 const vertexShader = /* glsl */ `
-varying vec2 vPos;
+out vec2 vPos;
 void main() {
 	vPos = position.xy;
 	gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
@@ -22,7 +22,8 @@ uniform vec2 uC;
 uniform vec3 uBright;
 uniform float uPixel;
 uniform float uMode;
-varying vec2 vPos;
+in vec2 vPos;
+out vec4 fragColor;
 
 float edgeFn(vec2 a, vec2 b, vec2 p) {
 	return (b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x);
@@ -51,7 +52,7 @@ void main() {
 		vec2 d = min(cell, 1.0 - cell);
 		c *= 1.0 - 0.9 * step(min(d.x, d.y), 0.05);
 	}
-	gl_FragColor = vec4(vec3(c), 1.0);
+	fragColor = vec4(vec3(c), 1.0);
 }`;
 
 const LIMIT = { x: 4.2, y: 2.9 };
@@ -60,10 +61,12 @@ const LIMIT = { x: 4.2, y: 2.9 };
 export function createPipeline(ctx: StageContext): StageScene {
 	const group = new THREE.Group();
 
+	// Brightness is plain per-vertex data (like a colour attribute), unrelated to position:
+	// the darkest corner starts at the top so nobody reads it as "height".
 	const corners = [
+		new THREE.Vector2(0.3, 2.3),
 		new THREE.Vector2(-2.4, -1.6),
-		new THREE.Vector2(2.5, -1.2),
-		new THREE.Vector2(0.3, 2.3)
+		new THREE.Vector2(2.5, -1.2)
 	];
 	const brightness = [0.15, 0.55, 1.0];
 	const names = ['A', 'B', 'C'];
@@ -77,6 +80,8 @@ export function createPipeline(ctx: StageContext): StageScene {
 		uMode: { value: 0 }
 	};
 	const material = new THREE.ShaderMaterial({
+		// modern GLSL ES 3.0: in / out instead of varying, our own fragColor output
+		glslVersion: THREE.GLSL3,
 		vertexShader,
 		fragmentShader,
 		uniforms,
@@ -101,7 +106,7 @@ export function createPipeline(ctx: StageContext): StageScene {
 		return dot;
 	});
 	dots.forEach((dot, i) =>
-		ctx.labels.add(group, dot, `${names[i]} · ${brightness[i].toFixed(2)}`, -22)
+		ctx.labels.add(group, dot, `${names[i]} · brightness ${brightness[i].toFixed(2)}`, -22)
 	);
 
 	let mode = 0;

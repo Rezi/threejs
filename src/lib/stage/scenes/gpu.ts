@@ -2,6 +2,9 @@ import * as THREE from 'three';
 import { chips, readout } from '../hud.svelte.ts';
 import type { StageContext, StageScene } from '../types.ts';
 
+// The demo "screen": W × H pixels. N is a pixel count (= shader runs per frame), NOT a GPU core
+// count. A GPU has a few dozen cores (Apple M4 Pro: 20), each with ~128 ALUs, so thousands of
+// lanes in total: more than this tiny grid needs, so it runs all N at once.
 const W = 40;
 const H = 22;
 const N = W * H;
@@ -12,8 +15,9 @@ const pixel = (x: number, y: number, frame: number) =>
 	0.12 + 0.68 * (0.5 + 0.5 * Math.sin(x * 0.32 + y * 0.22 + frame * 0.7));
 
 /**
- * The same frame painted by a handful of CPU cores (a few pixels per tick) and by a GPU
- * (every pixel per tick). Speeds are illustrative.
+ * The same frame painted by a handful of CPU cores (a few pixels per tick) and by a GPU,
+ * whose thousands of ALUs run the pixel program for every pixel in parallel (the whole
+ * frame per tick). Speeds are illustrative.
  */
 export function createGpu(ctx: StageContext): StageScene {
 	const group = new THREE.Group();
@@ -56,7 +60,8 @@ export function createGpu(ctx: StageContext): StageScene {
 	function show() {
 		if (!readouts) return;
 		const perTick = gpuMode ? N : CPU_CORES;
-		readouts.perTick.value = `${perTick} pixels`;
+		// how many pixel programs run at the same moment: one per CPU core, or every pixel on the GPU
+		readouts.perTick.value = gpuMode ? `all ${N} pixels` : `${perTick} pixels`;
 		readouts.fps.value = ((perTick * TICKS_PER_SECOND) / N).toFixed(perTick === N ? 0 : 2);
 	}
 
@@ -100,14 +105,14 @@ export function createGpu(ctx: StageContext): StageScene {
 			const [, perTick, fps, progress] = ctx.hud.set(
 				chips({
 					id: 'mode',
-					options: ['CPU · 8 cores', `GPU · ${N} cores`],
+					options: ['CPU · 8 cores', 'GPU · thousands of ALUs'],
 					value: gpuMode ? 1 : 0,
 					onChange: (i) => {
 						gpuMode = i === 1;
 						reset();
 					}
 				}),
-				readout({ id: 'perTick', label: 'Per tick', value: '' }),
+				readout({ id: 'perTick', label: 'In parallel', value: '' }),
 				readout({ id: 'fps', label: 'Frames / second', value: '' }),
 				readout({ id: 'progress', label: 'Current frame', value: '' })
 			);

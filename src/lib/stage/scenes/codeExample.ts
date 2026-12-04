@@ -3,7 +3,10 @@ import { chips, slider } from '../hud.svelte.ts';
 import { edges, lineMat } from '../kit.ts';
 import type { StageContext, StageScene } from '../types.ts';
 
-/** The code on the slide, running: hero cube, a camera at z = 5 and the frame it sees. */
+/**
+ * The code on the slide, running: a wireframe box built exactly as in the snippet, a camera at
+ * z = 5 and the frame it sees. (The hero tree sits this slide out so the scene matches the code.)
+ */
 export function createCodeExample(ctx: StageContext): StageScene {
 	const group = new THREE.Group();
 
@@ -37,6 +40,15 @@ export function createCodeExample(ctx: StageContext): StageScene {
 	const frameAnchor = new THREE.Object3D();
 	frameAnchor.position.set(0, halfHeight, 0);
 	group.add(frameAnchor);
+	// exactly the mesh from the snippet: BoxGeometry(1, 1, 1) + MeshBasicMaterial({ wireframe: true })
+	const mesh = new THREE.Mesh(
+		new THREE.BoxGeometry(1, 1, 1),
+		new THREE.MeshBasicMaterial({ color: 0xffffff, wireframe: true })
+	);
+	mesh.scale.setScalar(1.5);
+	mesh.rotation.x = 0.35;
+	group.add(mesh);
+
 	ctx.labels.add(group, body, 'camera.position.z = 5', 28);
 	ctx.labels.add(group, frameAnchor, 'what the renderer draws', -14);
 
@@ -46,7 +58,6 @@ export function createCodeExample(ctx: StageContext): StageScene {
 	return {
 		group,
 		camera: { position: new THREE.Vector3(6.5, 3.6, 9.5), target: new THREE.Vector3(0, -0.2, 1.8) },
-		hero: { parent: group, position: new THREE.Vector3(), scale: 1.5, spin: false },
 		enter() {
 			ctx.hud.set(
 				chips({
@@ -71,7 +82,7 @@ export function createCodeExample(ctx: StageContext): StageScene {
 		},
 		update(dt) {
 			// 0.01 rad per frame at 60 fps is 0.6 rad per second
-			if (running) ctx.hero.body.rotation.y += dt * 0.6 * speed;
+			if (running) mesh.rotation.y += dt * 0.6 * speed;
 		}
 	};
 }

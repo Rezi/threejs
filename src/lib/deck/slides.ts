@@ -18,7 +18,7 @@ export const slides: Slide[] = [
 		notes: [
 			'Welcome. Goal: after this you can read a three.js scene and know what the GPU is doing.',
 			'Concepts only, almost no API. Every demo is live, I will drag things around.',
-			'The cube you see is our hero: it follows us through the whole talk.'
+			'The Christmas tree is our hero: it follows us through the whole talk.'
 		]
 	},
 	{
@@ -199,14 +199,15 @@ renderer.setAnimationLoop(() => {
 		kicker: 'The GPU',
 		title: 'Thousands of tiny workers',
 		body: [
-			'CPU: a few fast, clever cores.',
-			'GPU: thousands of simple cores running the same small program.',
-			'That small program is a shader.'
+			'CPU: a few big, clever cores.',
+			'GPU: a few dozen cores, each packed with ~128 tiny ALUs. Thousands of calculations at once.',
+			'All running the same small program: a shader.'
 		],
 		side: 'right',
 		hint: 'Compare how each paints the same frame. (Illustrative speeds.)',
 		notes: [
 			'A CPU is a few experts, a GPU is a huge crowd doing one simple task.',
+			'"Core" means different things: an M4 Pro GPU has 20 cores × 128 ALUs, about 2,500 lanes. NVIDIA calls each ALU a "CUDA core", hence numbers like 16,384.',
 			'Every pixel is independent, so painting is perfectly parallel.',
 			'Numbers here are illustrative, the point is the shape of the difference.'
 		]
@@ -222,16 +223,22 @@ renderer.setAnimationLoop(() => {
 		],
 		side: 'left',
 		code: `// vertex: runs 3 times
+in float brightness;         // per-vertex data
+out float vBrightness;       // hand it to the fragment
+vBrightness = brightness;
 gl_Position = projectionMatrix
   * modelViewMatrix * vec4(position, 1.0);
 
 // fragment: runs once per covered pixel
-gl_FragColor = vec4(vec3(vBrightness), 1.0);`,
+in float vBrightness;        // blended from the 3 corners
+out vec4 fragColor;
+fragColor = vec4(vec3(vBrightness), 1.0);`,
 		hint: 'Drag the vertices. Step through the stages, change the pixel size.',
 		notes: [
 			'This is the key slide. One triangle, three vertices.',
 			'Vertex stage: 3 runs. Then the rasterizer picks the covered pixels.',
-			'Fragment stage: one run per pixel, brightness is interpolated between the corners.'
+			'Fragment stage: one run per pixel, brightness is interpolated between the corners.',
+			'Brightness is just data we attached to each vertex (like a colour), not its position: drag a vertex and its value stays.'
 		]
 	},
 	{
@@ -246,11 +253,13 @@ gl_FragColor = vec4(vec3(vBrightness), 1.0);`,
 		side: 'right',
 		code: `uniform float uTime;
 uniform vec2 uMouse;
+in vec2 vUv;
+out vec4 fragColor;
 
 vec2 q = (vUv - uMouse) * vec2(5.6, 3.7);
 float d = length(q);
 float wave = 0.5 + 0.5 * sin(d * 7.0 - uTime * 3.0);
-gl_FragColor = vec4(vec3(wave), 1.0);`,
+fragColor = vec4(vec3(wave), 1.0);`,
 		hint: 'Hover the surface. Switch between vertex, fragment and both.',
 		notes: [
 			'Same two stages, now with real motion.',
